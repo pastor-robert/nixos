@@ -8,15 +8,23 @@ let
       pkgs.texlive.combined.scheme-full
     ];
     text = ''
-      #!/bin/bash
-      INPUT_MD="$1"
+      INPUT_MD="''${1:?Usage: md2pdf <input.md> [extra pandoc args]}"
       OUTPUT_PDF="''${INPUT_MD%.md}.pdf"
 
       pandoc "$INPUT_MD" -o "$OUTPUT_PDF" \
-        -V documentclass=article \
+        -V documentclass=extarticle \
+        -V fontfamily=bookman \
         -V fontsize=14pt \
-        -V geometry="letterpaper" \
-        -V geometry="margin=0.5in"
+        -V linestretch=1.25 \
+        -V geometry="letterpaper,margin=0.5in" \
+        -V colorlinks=true \
+        -V linkcolor=NavyBlue \
+        -V urlcolor=NavyBlue \
+        -V header-includes='\usepackage{titlesec}
+          \titleformat*{\section}{\Large\bfseries}
+          \titleformat*{\subsection}{\large\bfseries}
+          \titleformat*{\subsubsection}{\normalsize\bfseries}' \
+        "''${@:2}"
     '';
   };
 in
