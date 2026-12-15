@@ -12,15 +12,16 @@ in
 { pkgs, pre-commit-check }:
 {
   default = pkgs.mkShell {
-    inherit (pre-commit-check) ;
+    inherit (pre-commit-check) shellHook;
     JJ = "jj";
     HH = "$HOME";
     #packages = pre-commit-check.enabledPackages + [
     #  pkgs.vim
     #];
-    shellHook = pureSafeHook + ''
-      echo Welcome to the develop shell
-    '';
+    buildInputs = pre-commit-check.enabledPackages;
+    #shellHook = pureSafeHook + ''
+    #  echo Welcome to the develop shell
+    #'';
     profile = ''
       export PS1="[develop] $PS1"
     '';

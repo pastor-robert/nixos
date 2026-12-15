@@ -14,73 +14,74 @@ let
 in
 {
 
-  programs.vscode = {
-    enable = true;
-    package = pkgs.vscode.fhs;
-    mutableExtensionsDir = true;
+  programs = {
+    vscode = {
+      enable = true;
+      package = pkgs.vscode.fhs;
+      mutableExtensionsDir = true;
 
+      profiles.default = {
+        extensions = with pkgs.vscode-extensions; [
+          jnoortheen.nix-ide
+          esbenp.prettier-vscode
+          ms-python.python
+          # continue.continue
+          shd101wyy.markdown-preview-enhanced
+          streetsidesoftware.code-spell-checker
+          davidanson.vscode-markdownlint
+        ];
 
-    profiles.default = {
-      extensions = (with pkgs.vscode-extensions; [
-        jnoortheen.nix-ide
-        esbenp.prettier-vscode
-        ms-python.python
-        # continue.continue
-        shd101wyy.markdown-preview-enhanced
-        streetsidesoftware.code-spell-checker
-        davidanson.vscode-markdownlint
-      ]);
-      
-      #userSettings = {
-      #  "editor.formatOnSave" = true;
-      #};
+        #userSettings = {
+        #  "editor.formatOnSave" = true;
+        #};
+      };
     };
+
+    tmux = {
+      enable = true;
+      sensibleOnTop = true;
+      shortcut = "x";
+      terminal = "tmux-256color";
+      secureSocket = true;
+
+      extraConfig = ''
+        bind | split-window -h
+        bind - split-window -v
+        unbind '"'
+        unbind %
+
+        # switch panes using Alt-arrow without prefix
+        bind -n M-Left select-pane -L
+        bind -n M-Right select-pane -R
+        bind -n M-Up select-pane -U
+        bind -n M-Down select-pane -D
+
+        # Enable mouse mode (tmux 2.1 and above)
+        set -g mouse on
+
+        # Gnome-terminal doesn't support xterm escape sequences
+        # https://unix.stackexchange.com/questions/348913/copy-selection-to-a-clipboard-in-tmux
+        # set-option -s set-clipboard off
+        # bind-key -T copy-mode MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "xclip -selection clipboard -i"
+        bind-key -T copy-mode MouseDragEnd1Pane send -X copy-pipe "xclip -selection clipboard -i" \; send -X clear-selection
+        bind-key -T copy-mode-vi MouseDragEnd1Pane send -X copy-pipe "xclip -selection clipboard -i" \; send -X clear-selection
+      '';
+    };
+    kitty.shellIntegration.enableBashIntegration = true;
   };
-
-  programs.tmux = {
-    enable = true;
-    sensibleOnTop = true;
-    shortcut = "x";
-    terminal = "tmux-256color";
-    secureSocket = true;
-
-    extraConfig = ''
-      bind | split-window -h
-      bind - split-window -v
-      unbind '"'
-      unbind %
-
-      # switch panes using Alt-arrow without prefix
-      bind -n M-Left select-pane -L
-      bind -n M-Right select-pane -R
-      bind -n M-Up select-pane -U
-      bind -n M-Down select-pane -D
-
-      # Enable mouse mode (tmux 2.1 and above)
-      set -g mouse on
-
-      # Gnome-terminal doesn't support xterm escape sequences
-      # https://unix.stackexchange.com/questions/348913/copy-selection-to-a-clipboard-in-tmux
-      # set-option -s set-clipboard off
-      # bind-key -T copy-mode MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "xclip -selection clipboard -i"
-      bind-key -T copy-mode MouseDragEnd1Pane send -X copy-pipe "xclip -selection clipboard -i" \; send -X clear-selection
-      bind-key -T copy-mode-vi MouseDragEnd1Pane send -X copy-pipe "xclip -selection clipboard -i" \; send -X clear-selection
-    '';
-  };
-  programs.kitty.shellIntegration.enableBashIntegration = true;
   services.ollama = {
-    enable=true;
+    enable = true;
   };
   services.mopidy = {
     enable = true;
 
     # Add the Mopidy extensions/plugins you need
     extensionPackages = with pkgs; [
-      mopidy-mpd        # Control Mopidy via MPD clients (like ncmpcpp)
-      mopidy-local      # Scan and play local music files
-      mopidy-mpris      # Media player desktop integration (playerctl)
+      mopidy-mpd # Control Mopidy via MPD clients (like ncmpcpp)
+      mopidy-local # Scan and play local music files
+      mopidy-mpris # Media player desktop integration (playerctl)
       # mopidy-spotify  # Uncomment if using Spotify (requires extraConfigFiles for secrets)
-      mopidy-iris     # Web interface
+      mopidy-iris # Web interface
       # modipy-tunein
     ];
 
@@ -234,7 +235,10 @@ in
   systemd.user.services.open-webui = {
     Unit = {
       Description = "Open WebUI Service";
-      After = [ "network.target" "ollama.service" ];
+      After = [
+        "network.target"
+        "ollama.service"
+      ];
     };
 
     Service = {

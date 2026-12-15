@@ -73,7 +73,7 @@
         "type": "github"
       }
     },
-    "git-hooks-nix": {
+    "git-hooks": {
       "inputs": {
         "flake-compat": "flake-compat",
         "nixpkgs": [
@@ -191,7 +191,7 @@
     "root": {
       "inputs": {
         "duplex": "duplex",
-        "git-hooks-nix": "git-hooks-nix",
+        "git-hooks": "git-hooks",
         "home-manager": "home-manager",
         "instagui": "instagui",
         "nix-index-database": "nix-index-database",

@@ -15,8 +15,8 @@
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
 
-    git-hooks-nix.url = "github:cachix/git-hooks.nix";
-    git-hooks-nix.inputs.nixpkgs.follows = "nixpkgs";
+    git-hooks.url = "github:cachix/git-hooks.nix";
+    git-hooks.inputs.nixpkgs.follows = "nixpkgs";
     duplex.url = "github:pastor-robert/duplex";
     duplex.inputs.nixpkgs.follows = "nixpkgs";
     instagui.url = "github:pastor-robert/instagui";
@@ -28,7 +28,7 @@
       nixpkgs,
       nix-index-database,
       home-manager,
-      git-hooks-nix,
+      git-hooks,
       duplex,
       instagui,
       nixpkgs-unstable,
@@ -44,10 +44,10 @@
         inherit system;
         config.allowUnfree = true;
       };
-      pre-commit-check = git-hooks-nix.lib.${system}.run {
+      pre-commit-check = git-hooks.lib.${system}.run {
         src = ./.;
         hooks = {
-          nixfmt-rfc-style.enable = true;
+          nixfmt.enable = true;
           statix.enable = true;
           deadnix.enable = true;
         };
@@ -68,7 +68,16 @@
         };
     in
     {
-      checks.${system} = { inherit pre-commit-check; };
+      # checks.${system} = { inherit pre-commit-check; };
+      #checks.${system}.pre-commit-check = git-hooks.lib.${system}.run {
+      #  src = ./.;
+      #  hooks = {
+      #    nixpkgs-fmt.enable = true; # Formats .nix files
+      #    statix.enable = true;      # Lints Nix code for antipatterns
+      #    deadnix.enable = true;     # Finds unused Nix code
+      #  };
+      #};
+      checks.${system}.pre-commit-check = pre-commit-check;
 
       nixosConfigurations.aws = mkNixosSystem "aws";
       nixosConfigurations.lonsdaleite = mkNixosSystem "lonsdaleite";
