@@ -3,6 +3,7 @@
   pkgs,
   pkgs-unstable,
   lib,
+  config,
   ...
 }:
 
@@ -12,6 +13,30 @@ let
   gdriveSharedMountDir = "/home/rob/gdrive/SharedDrives";
 in
 {
+
+  programs.vscode = {
+    enable = true;
+    package = pkgs.vscode.fhs;
+    mutableExtensionsDir = true;
+
+
+    profiles.default = {
+      extensions = (with pkgs.vscode-extensions; [
+        jnoortheen.nix-ide
+        esbenp.prettier-vscode
+        ms-python.python
+        # continue.continue
+        shd101wyy.markdown-preview-enhanced
+        streetsidesoftware.code-spell-checker
+        davidanson.vscode-markdownlint
+      ]);
+      
+      #userSettings = {
+      #  "editor.formatOnSave" = true;
+      #};
+    };
+  };
+
   programs.tmux = {
     enable = true;
     sensibleOnTop = true;
@@ -42,6 +67,76 @@ in
       bind-key -T copy-mode-vi MouseDragEnd1Pane send -X copy-pipe "xclip -selection clipboard -i" \; send -X clear-selection
     '';
   };
+  programs.kitty.shellIntegration.enableBashIntegration = true;
+  services.ollama = {
+    enable=true;
+  };
+  services.mopidy = {
+    enable = true;
+
+    # Add the Mopidy extensions/plugins you need
+    extensionPackages = with pkgs; [
+      mopidy-mpd        # Control Mopidy via MPD clients (like ncmpcpp)
+      mopidy-local      # Scan and play local music files
+      mopidy-mpris      # Media player desktop integration (playerctl)
+      # mopidy-spotify  # Uncomment if using Spotify (requires extraConfigFiles for secrets)
+      mopidy-iris     # Web interface
+      # modipy-tunein
+    ];
+
+    # Settings written directly to ~/.config/mopidy/mopidy.conf
+    settings = {
+      core = {
+        restore_state = true;
+      };
+
+      audio = {
+        # PipeWire / PulseAudio output (use "alsasink" if running headless ALSA)
+        output = "autoaudiosink";
+      };
+
+      file = {
+        enabled = true;
+        media_dirs = [
+          "$XDG_MUSIC_DIR|Music"
+        ];
+        follow_symlinks = true;
+        excluded_file_extensions = [
+          ".html"
+          ".zip"
+          ".jpg"
+          ".jpeg"
+          ".png"
+        ];
+      };
+
+      local = {
+        media_dir = "${config.xdg.userDirs.music}";
+      };
+
+      mpd = {
+        enabled = true;
+        hostname = "127.0.0.1";
+        port = 6600;
+      };
+
+      http = {
+        enabled = true;
+        hostname = "127.0.0.1";
+        port = 6680;
+      };
+    };
+
+    # Optional: Load sensitive credentials (API keys, passwords) outside the Nix store
+    # extraConfigFiles = [
+    #   "/run/secrets/mopidy-spotify.conf"
+    # ];
+  };
+
+  # services.open-webui = {
+  #   enable=true;
+  #   enviornment = { WEBUI_AUTH = "False"; };
+  # };
 
   home = {
     username = "rob";
@@ -56,6 +151,7 @@ in
     };
 
     packages = [
+      #pkgs.ollama-vulkan
       # X11/GUI packages
       pkgs.xcowsay
 
@@ -133,6 +229,26 @@ in
       Install = {
         WantedBy = [ "default.target" ];
       };
+    };
+  };
+  systemd.user.services.open-webui = {
+    Unit = {
+      Description = "Open WebUI Service";
+      After = [ "network.target" "ollama.service" ];
+    };
+
+    Service = {
+      ExecStart = "${pkgs.open-webui}/bin/open-webui serve --host 127.0.0.1 --port 8080";
+      Environment = [
+        "DATA_DIR=%h/.local/share/open-webui"
+        "OLLAMA_BASE_URL=http://127.0.0.1:11434"
+        "WEBUI_AUTH=False"
+      ];
+      Restart = "always";
+      RestartSec = 3;
+    };
+    Install = {
+      WantedBy = [ "default.target" ];
     };
   };
 }

@@ -130,7 +130,7 @@
     # podman
     containers.enable = true;
     podman = {
-      enable = true;
+      enable = false;
       dockerCompat = true;
       defaultNetwork.settings.dns_enabled = true;
     };
@@ -246,6 +246,7 @@
       "libvirtd"
       "kvm"
       "dialout"
+      "docker"
     ];
     packages = with pkgs; [
       kdePackages.kate
@@ -254,6 +255,18 @@
   };
 
   programs = {
+    appimage = {
+      enable = true;
+      binfmt = true;
+      package = pkgs.appimage-run.override {
+        extraPkgs = pkgs: [
+          pkgs.python3
+          # If the AppImage also needs specific Python libraries, include them like this:
+          # (pkgs.python3.withPackages (ps: [ ps.requests ps.numpy ]))
+        ];
+      };
+    };
+
     # Install firefox.
     firefox.enable = true;
 
@@ -376,6 +389,8 @@
     };
   };
   virtualisation.spiceUSBRedirection.enable = true;
+
+  virtualisation.docker.enable = true;
 
   # Install virt-manager
   programs.virt-manager.enable = true;

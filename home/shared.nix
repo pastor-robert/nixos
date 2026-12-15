@@ -25,6 +25,10 @@ in
       nix-direnv.enable = true;
       enableBashIntegration = true;
     };
+    kitty = {
+      enable = true;
+      shellIntegration.enableBashIntegration = true;
+    };
     gh = {
       enable = true;
       settings = {
