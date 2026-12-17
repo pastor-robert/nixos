@@ -249,7 +249,7 @@
       "docker"
     ];
     packages = with pkgs; [
-      kdePackages.kate
+      gvim
       #  thunderbird
     ];
   };
