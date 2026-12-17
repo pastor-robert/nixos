@@ -1,7 +1,6 @@
 # Machine-specific Home Manager configuration for lonsdaleite (NixOS laptop)
 {
   pkgs,
-  pkgs-unstable,
   lib,
   config,
   ...
@@ -171,7 +170,7 @@ in
       pkgs.atool
       pkgs.poppler-utils
       pkgs.kitty
-      pkgs-unstable.antigravity-cli
+      pkgs.antigravity-cli
 
       (pkgs.llm.withPlugins {
         llm-git = true;
