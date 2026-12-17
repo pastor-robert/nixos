@@ -139,37 +139,13 @@
         };
     in
     {
-      # checks.${system} = { inherit pre-commit-check; };
-      #checks.${system}.pre-commit-check = git-hooks.lib.${system}.run {
-      #  src = ./.;
-      #  hooks = {
-      #    nixpkgs-fmt.enable = true; # Formats .nix files
-      #    statix.enable = true;      # Lints Nix code for antipatterns
-      #    deadnix.enable = true;     # Finds unused Nix code
-      #  };
-      #};
       checks.${system}.pre-commit-check = pre-commit-check;
 
       nixosConfigurations.lonsdaleite = mkNixosSystem {
         hostname = "lonsdaleite";
         homeUser = "rob";
       };
-      # aws was turned off; its host and home files are kept in the repo
-      # but no longer built. Uncomment to revive it.
-      # nixosConfigurations.aws = mkNixosSystem {
-      #   hostname = "aws";
-      #   homeUser = "rob";
-      # };
-
       homeConfigurations = {
-        # rob@lonsdaleite is now also built into the NixOS configuration
-        # above. This standalone output is kept as a fallback during the
-        # transition; once the integrated switch is proven, delete it so
-        # there is exactly one way to activate that home configuration.
-        # Do not run home-manager switch for it after integrating.
-        "rob@lonsdaleite" = mkHome "lonsdaleite";
-        # "rob@aws" = mkHome "aws";
-
         # Not a NixOS machine, so this one stays standalone.
         "robadams@u20-noah-1" = mkHome "u20-noah-1";
       };
