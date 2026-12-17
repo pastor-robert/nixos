@@ -52,8 +52,58 @@
           deadnix.enable = true;
         };
       };
-      mkNixosSystem =
+
+      # One definition of each machine's home configuration, used both by
+      # the NixOS module below and by the standalone homeConfigurations.
+      homeModules = {
+        lonsdaleite = [
+          ./home/shared.nix
+          ./home/lonsdaleite.nix
+          ./home/duplex.nix
+          ./home/instagui.nix
+          ./home/md2pdf.nix
+        ];
+        # Vestigial: aws is turned off, kept for reference/revival.
+        aws = [
+          ./home/shared.nix
+          ./home/aws.nix
+          ./home/duplex.nix
+        ];
+        u20-noah-1 = [
+          ./home/shared.nix
+          ./home/u20-noah-1.nix
+          ./home/duplex.nix
+        ];
+      };
+
+      homeExtraSpecialArgs = {
+        lonsdaleite = {
+          inherit duplex;
+          inherit instagui;
+          inherit pkgs-unstable;
+        };
+        aws = { inherit duplex; };
+        u20-noah-1 = { inherit duplex; };
+      };
+
+      mkHome =
         hostname:
+        home-manager.lib.homeManagerConfiguration {
+          inherit pkgs;
+          extraSpecialArgs = homeExtraSpecialArgs.${hostname};
+          modules = homeModules.${hostname};
+        };
+
+      # A NixOS system, optionally with a home configuration folded in.
+      # Pass homeUser to integrate Home Manager as a NixOS module (one
+      # nixos-rebuild switch activates both); omit it for a NixOS-only
+      # machine. Home-Manager-only machines use mkHome above. All three
+      # kinds live in this one repo.
+      mkNixosSystem =
+        {
+          hostname,
+          homeUser ? null,
+        }:
         nixpkgs.lib.nixosSystem {
           specialArgs = { inherit inputs; };
           modules = [
@@ -64,6 +114,27 @@
 
             # wrap and install comma
             { programs.nix-index-database.comma.enable = true; }
+          ]
+          ++ nixpkgs.lib.optionals (homeUser != null) [
+            home-manager.nixosModules.home-manager
+            {
+              # useGlobalPkgs below means home packages come from the
+              # system pkgs, so it needs the same allowUnfree as the
+              # standalone pkgs defined above.
+              nixpkgs.config.allowUnfree = true;
+
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                # Move pre-existing files out of the way instead of
+                # failing activation on the first integrated switch.
+                backupFileExtension = "hm-backup";
+                extraSpecialArgs = homeExtraSpecialArgs.${hostname};
+                users.${homeUser} = {
+                  imports = homeModules.${hostname};
+                };
+              };
+            }
           ];
         };
     in
@@ -79,44 +150,28 @@
       #};
       checks.${system}.pre-commit-check = pre-commit-check;
 
-      nixosConfigurations.aws = mkNixosSystem "aws";
-      nixosConfigurations.lonsdaleite = mkNixosSystem "lonsdaleite";
+      nixosConfigurations.lonsdaleite = mkNixosSystem {
+        hostname = "lonsdaleite";
+        homeUser = "rob";
+      };
+      # aws was turned off; its host and home files are kept in the repo
+      # but no longer built. Uncomment to revive it.
+      # nixosConfigurations.aws = mkNixosSystem {
+      #   hostname = "aws";
+      #   homeUser = "rob";
+      # };
 
       homeConfigurations = {
-        "rob@lonsdaleite" = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          extraSpecialArgs = {
-            inherit duplex;
-            inherit instagui;
-            inherit pkgs-unstable;
-          };
-          modules = [
-            ./home/shared.nix
-            ./home/lonsdaleite.nix
-            ./home/duplex.nix
-            ./home/instagui.nix
-            ./home/md2pdf.nix
-          ];
-        };
-        "rob@aws" = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          extraSpecialArgs = { inherit duplex; };
-          modules = [
-            ./home/shared.nix
-            ./home/aws.nix
-            ./home/duplex.nix
-          ];
-        };
+        # rob@lonsdaleite is now also built into the NixOS configuration
+        # above. This standalone output is kept as a fallback during the
+        # transition; once the integrated switch is proven, delete it so
+        # there is exactly one way to activate that home configuration.
+        # Do not run home-manager switch for it after integrating.
+        "rob@lonsdaleite" = mkHome "lonsdaleite";
+        # "rob@aws" = mkHome "aws";
 
-        "robadams@u20-noah-1" = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          extraSpecialArgs = { inherit duplex; };
-          modules = [
-            ./home/shared.nix
-            ./home/u20-noah-1.nix
-            ./home/duplex.nix
-          ];
-        };
+        # Not a NixOS machine, so this one stays standalone.
+        "robadams@u20-noah-1" = mkHome "u20-noah-1";
       };
 
       devShells.${system} = import ./shells.nix {
