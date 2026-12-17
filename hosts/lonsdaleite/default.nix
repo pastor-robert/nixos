@@ -10,6 +10,11 @@
     ./hardware-configuration.nix
   ];
 
+  systemd.services.fwupd-refresh = {
+    after = [ "polkit.service" ];
+    wants = [ "polkit.service" ];
+  };
+
   # Bootloader.
   boot = {
     loader = {
@@ -249,12 +254,16 @@
       "docker"
     ];
     packages = with pkgs; [
-      gvim
       #  thunderbird
     ];
   };
 
   programs = {
+    vim = {
+      enable = true;
+      defaultEditor = true;
+      package = pkgs.vim-full;
+    };
     appimage = {
       enable = true;
       binfmt = true;
@@ -304,7 +313,6 @@
     systemPackages = with pkgs; [
       #  vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
       #  wget
-      vim
       google-chrome
       gparted
       openconnect
