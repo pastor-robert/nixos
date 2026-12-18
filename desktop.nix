@@ -1,7 +1,6 @@
 # desktop.nix -- everything you need to go from console login to graphical workstation
 { config, pkgs, ... }:
 {
-
   environment.systemPackages = with pkgs; [
     google-chrome
     kitty
@@ -33,6 +32,19 @@
       alsa.support32Bit = true;
       pulse.enable = true;
     };
-    xserver.enable = true;
+    xserver = {
+      enable = true;
+      windowManager.windowmaker.enable = true;
+      xkb = {
+        layout = "us";
+        variant = "";
+      };
+    };
   };
+
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.kdePackages.xdg-desktop-portal-kde ];
+  };
+
 }

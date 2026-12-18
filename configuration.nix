@@ -11,6 +11,11 @@
     inputs.nix-index-database.nixosModules.nix-index
     { programs.nix-index-database.comma.enable = true; }
 
+    # Optional, but includes cups, md2pdf and duplex
+    ./printing.nix
+
+    # Workarounds
+    ./magic.nix
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -31,6 +36,11 @@
   networking.hostName = "lonsdaleite";
   networking.networkmanager.enable = true;
   services.openssh.enable = true;
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+  };
 
   time.timeZone = "America/Chicago";
 
