@@ -1,27 +1,37 @@
-{ config, pkgs, ... }:
+{ config, pkgs, inputs, ... }:
 {
-  # Include the results of the hardware scan.
-  imports = [ ./hardware-configuration.nix ];
+  imports = [
+    # Required
+    ./hardware-configuration.nix
 
-  # --- Copy your working boot, networking, and user blocks from /etc/nixos.bak ---
+    # Optional - use this if you want a graphical workstation
+    ./desktop.nix
+  
+    # Optional, but useful
+    inputs.nix-index-database.nixosModules.nix-index
+    { programs.nix-index-database.comma.enable = true; }
+
+  ];
+
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nixpkgs.config.allowUnfree = true;
+
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  boot.kernelParams = [ "i915.enable_psr=0" "i915.enable_dc=0" ];
+
+  # OK, you technically don't need any of these programs in a
+  # minimal system. But I can't live without vi!
+  programs.bash.enable = true;
+  environment.systemPackages = with pkgs; [
+    vim
+    git
+  ];
+
   networking.hostName = "lonsdaleite";
   networking.networkmanager.enable = true;
+  services.openssh.enable = true;
 
-  services.pulseaudio.enable = false;
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
-    pulse.enable = true;
-  };
-
-  services = {
-    openssh.enable = true;
-    displayManager.sddm.enable = true;
-    desktopManager.plasma6.enable = true;
-  };
   time.timeZone = "America/Chicago";
 
   users.users.rob = {
@@ -29,20 +39,6 @@
     extraGroups = [ "wheel" "networkmanager" ];
     isNormalUser = true;
   };
-
-  # -------------------------------------------------------------------------------
-
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
-
-  # Don't need this yet
-  # nixpkgs.config.allowUnfree = true;
-
-  environment.systemPackages = with pkgs; [
-    vim
-    git
-  ];
-
-  programs.bash.enable = true;
 
   # Keep the exact version from your original /etc/nixos.bak/configuration.nix
   system.stateVersion = "25.11";
