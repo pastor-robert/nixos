@@ -14,6 +14,7 @@ let
   commonPackages = with pkgs; [
     git
     vim
+    claude-code
   ];
 
   # Items for the default shell
@@ -34,17 +35,31 @@ let
   ];
 
   # Linux kernel C + Rust build
-  kernelBuildInputs = with pkgs; [
-    rustc
-    rust-bindgen
-    rustfmt
-    clippy
-  ] ++ kernelNoRustBuildInputs;
+  kernelBuildInputs =
+    with pkgs;
+    [
+      rustc
+      rust-bindgen
+      rustfmt
+      clippy
+    ]
+    ++ kernelNoRustBuildInputs;
+
+  # Nix/Nixos/home-manager
+  nixBuildInputs = with pkgs; [
+    nixd # language server (better than nil for NixOS/HM options)
+    nixfmt # official formatter (RFC 166 style)
+    statix # linter: catches anti-patterns
+    deadnix # finds unused bindings/arguments
+    nix-tree # browse closure dependencies interactively
+    nvd # diff two system generations: nvd diff /run/current-system result
+    nix-output-monitor # nom: readable build output, `nom build`
+    nix-diff # why two derivations differ
+  ];
 in
 {
   default = pkgs.mkShellNoCC {
     buildInputs = defaultBuildInputs;
-    packages = commonPackages;
     shellHook = pureSafeHook + ''
       echo Welcome to the develop shell
       export PS1="[develop] $PS1"
@@ -147,6 +162,15 @@ in
       [ ! -d .venv ] && python -m venv .venv
       source .venv/bin/activate
       export PS1="[python] $PS1"
+    '';
+  };
+
+  nix = pkgs.mkShell {
+    buildInputs = nixBuildInputs;
+    packages = commonPackages;
+    shellHook = pureSafeHook + ''
+      echo Welcome to the Nix Dev shell
+      export PS1="[Nix] $PS1"
     '';
   };
 }
