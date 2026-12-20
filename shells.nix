@@ -16,6 +16,9 @@ let
     vim
   ];
 
+  # Items for the default shell
+  defaultBuildInputs = with pkgs; [ ];
+
   # Linux kernel C build
   kernelNoRustBuildInputs = with pkgs; [
     bc
@@ -40,10 +43,8 @@ let
 in
 {
   default = pkgs.mkShellNoCC {
-    #packages = pre-commit-check.enabledPackages + [
-    #  pkgs.vim
-    #];
-    #buildInputs = pre-commit-check.enabledPackages;
+    buildInputs = defaultBuildInputs;
+    packages = commonPackages;
     shellHook = pureSafeHook + ''
       echo Welcome to the develop shell
       export PS1="[develop] $PS1"

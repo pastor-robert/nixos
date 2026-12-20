@@ -14,6 +14,9 @@
     # Optional, but includes cups, md2pdf and duplex
     ./printing.nix
 
+    # Optional for AI tools
+    ./ai.nix
+
     # Workarounds
     ./magic.nix
   ];
@@ -28,6 +31,11 @@
   # OK, you technically don't need any of these programs in a
   # minimal system. But I can't live without vi!
   programs.bash.enable = true;
+  programs.vim = {
+    enable = true;
+    defaultEditor = true;
+    package = pkgs.vim-full;
+  };
   environment.systemPackages = with pkgs; [
     vim
     git
