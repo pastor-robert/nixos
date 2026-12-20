@@ -1,6 +1,11 @@
 # printing.nix - all utilities, drivers, and other files needed for printing at home
 
-{ config, pkgs, inputs, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   wikiAndMermaidFilter = pkgs.writeText "wiki-and-mermaid.lua" ''
     local system = require 'pandoc.system'
