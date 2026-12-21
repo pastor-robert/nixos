@@ -67,6 +67,11 @@
               name = "beam:cloud";
             };
           };
+          models = {
+            "mistral-large-4:cloud" = {
+              name = "mistral-large-4:cloud";
+            };
+          };
         };
       };
     };
