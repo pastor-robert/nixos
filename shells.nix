@@ -14,7 +14,6 @@ let
   commonPackages = with pkgs; [
     git
     vim
-    claude-code
   ];
 
   # Items for the default shell
@@ -84,21 +83,6 @@ in
     shellHook = pureSafeHook + ''
       echo Welcome to the rust-free kernel shell
       export PS1="[kernelNoRust] $PS1"
-    '';
-  };
-
-  llm = pkgs.mkShellNoCC {
-    buildInputs = [
-      (pkgs.llm.withPlugins {
-        llm-git = true;
-        llm-gemini = true;
-        llm-cmd = true;
-      })
-    ];
-    packages = commonPackages;
-    shellHook = pureSafeHook + ''
-      echo Welcome to the llm shell
-      export PS1="[llm] $PS1"
     '';
   };
 

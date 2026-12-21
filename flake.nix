@@ -11,20 +11,26 @@
     duplex.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, duplex, ... }@inputs:
-  let
-    system = "x86_64-linux";
-    pkgs = self.nixosConfigurations.lonsdaleite.pkgs;
-  in {
-    nixosConfigurations.lonsdaleite = nixpkgs.lib.nixosSystem {
-      inherit system;
-      specialArgs = { inherit inputs; };
-      modules = [
-        ./configuration.nix
-      ];
+  outputs =
+    {
+      self,
+      nixpkgs,
+      duplex,
+      ...
+    }@inputs:
+    let
+      system = "x86_64-linux";
+      pkgs = self.nixosConfigurations.lonsdaleite.pkgs;
+    in
+    {
+      nixosConfigurations.lonsdaleite = nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = { inherit inputs; };
+        modules = [
+          ./configuration.nix
+        ];
+      };
+
+      devShells.${system} = import ./shells.nix { inherit pkgs; };
     };
-
-    devShells.${system} = import ./shells.nix { inherit pkgs; };
-  };
 }
-

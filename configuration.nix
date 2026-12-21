@@ -1,4 +1,9 @@
-{ config, pkgs, inputs, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 {
   imports = [
     # Required
@@ -6,16 +11,13 @@
 
     # Optional - use this if you want a graphical workstation
     ./desktop.nix
-  
+
     # Optional, but useful
     inputs.nix-index-database.nixosModules.nix-index
     { programs.nix-index-database.comma.enable = true; }
 
     # Optional, but includes cups, md2pdf and duplex
     ./printing.nix
-
-    # Optional for AI tools
-    ./ai.nix
 
     # Optional: integrate Home Manager for user environment
     ./home-manager.nix
@@ -24,12 +26,18 @@
     ./magic.nix
   ];
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
   nixpkgs.config.allowUnfree = true;
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.kernelParams = [ "i915.enable_psr=0" "i915.enable_dc=0" ];
+  boot.kernelParams = [
+    "i915.enable_psr=0"
+    "i915.enable_dc=0"
+  ];
 
   # OK, you technically don't need any of these programs in a
   # minimal system. But I can't live without vi!
@@ -40,7 +48,6 @@
     package = pkgs.vim-full;
   };
   environment.systemPackages = with pkgs; [
-    vim
     git
   ];
 
@@ -57,11 +64,13 @@
 
   users.users.rob = {
     description = "Rob Adams";
-    extraGroups = [ "wheel" "networkmanager" ];
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+    ];
     isNormalUser = true;
   };
 
   # Keep the exact version from your original /etc/nixos.bak/configuration.nix
   system.stateVersion = "25.11";
 }
-
