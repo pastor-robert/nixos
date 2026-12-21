@@ -23,12 +23,19 @@
       pkgs = self.nixosConfigurations.lonsdaleite.pkgs;
     in
     {
+      # OS for Rob's personal laptop
       nixosConfigurations.lonsdaleite = nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = { inherit inputs; };
         modules = [
           ./configuration.nix
         ];
+      };
+
+      # $HOME for Rob's personal laptop
+      homeConfigurations."rob@lonsdaleite" = inputs.home-manager.lib.homeManagerConfiguration {
+        inherit pkgs;
+        modules = [ ./home/default.nix ];
       };
 
       devShells.${system} = import ./shells.nix { inherit pkgs; };

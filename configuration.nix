@@ -47,9 +47,8 @@
     defaultEditor = true;
     package = pkgs.vim-full;
   };
-  environment.systemPackages = with pkgs; [
-    git
-  ];
+  # User-facing tools are managed by Home Manager (home/default.nix).
+  environment.systemPackages = [ ];
 
   networking.hostName = "lonsdaleite";
   networking.networkmanager.enable = true;

@@ -10,7 +10,6 @@
   home.stateVersion = "25.11";
 
   home.packages = with pkgs; [
-    claude-code
     ollama
     open-webui
     (llm.withPlugins {
@@ -19,7 +18,36 @@
       llm-gemini = true;
       llm-cmd = true;
     })
+    pstree
   ];
+
+  programs.claude-code = {
+    enable = true;
+
+    settings = {
+      model = "beam:cloud";
+
+      env = {
+        # Point Claude Code to your local or remote Ollama server
+        ANTHROPIC_BASE_URL = "http://127.0.0.1:11434/";
+        ANTHROPIC_AUTH_TOKEN = "ollama";
+        ANTHROPIC_API_KEY = "";
+
+        # Map internal tier aliases (haiku/sonnet/opus) and subagents to your local model
+        ANTHROPIC_DEFAULT_OPUS_MODEL = "beam:cloud";
+        ANTHROPIC_DEFAULT_SONNET_MODEL = "beam:cloud";
+        ANTHROPIC_DEFAULT_HAIKU_MODEL = "beam:cloud";
+        CLAUDE_CODE_SUBAGENT_MODEL = "beam:cloud";
+
+        # Tell Claude Code your Ollama context window size (32k–64k+ recommended)
+        CLAUDE_CODE_MAX_CONTEXT_TOKENS = "200000";
+
+        # Disable Anthropic telemetry and attribution headers that break local KV caching
+        CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
+        CLAUDE_CODE_ATTRIBUTION_HEADER = "0";
+      };
+    };
+  };
 
   programs.git.enable = true;
   programs.opencode = {
@@ -35,8 +63,8 @@
             baseURL = "http://127.0.0.1:11434/v1";
           };
           models = {
-            "beam:code" = {
-              name = "beam:code";
+            "beam:cloud" = {
+              name = "beam:cloud";
             };
           };
         };
