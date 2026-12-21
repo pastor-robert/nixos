@@ -22,6 +22,27 @@
   ];
 
   programs.git.enable = true;
+  programs.opencode = {
+    enable = true;
+    settings = {
+      model = "ollama/beam:cloud";
+      autoupdate = false;
+      provider = {
+        ollama = {
+          npm = "@ai-sdk/openai-compatible";
+          name = "Ollama";
+          options = {
+            baseURL = "http://127.0.0.1:11434/v1";
+          };
+          models = {
+            "beam:code" = {
+              name = "beam:code";
+            };
+          };
+        };
+      };
+    };
+  };
 
   systemd.user.services.ollama = {
     Unit.Description = "Ollama Service";
