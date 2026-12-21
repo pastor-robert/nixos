@@ -17,6 +17,9 @@
     # Optional for AI tools
     ./ai.nix
 
+    # Optional: integrate Home Manager for user environment
+    ./home-manager.nix
+
     # Workarounds
     ./magic.nix
   ];
