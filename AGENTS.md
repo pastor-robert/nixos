@@ -38,3 +38,7 @@ There is no test suite. `nix flake check` plus the targeted build above are the 
 - State versions are `25.11` for both NixOS and Home Manager; do not bump casually.
 - NixOS and Home Manager package sets come from the flake's locked nixpkgs (`nixos-unstable`).
 
+## Shell & NixOS Rules
+- NEVER run `find /` or `find /nix/store` (the Nix store has millions of files and will stall).
+- To locate files or binaries in nixpkgs, use `nix-locate <pattern>` or `nix eval` instead of scanning `/nix/store`.
+- Scope any `find`, `rg`, or `fd` commands strictly to the current project directory (`.`).

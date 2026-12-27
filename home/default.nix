@@ -124,6 +124,15 @@ in
           };
         };
       };
+      permissions = [
+        # Keep your existing broad shell rules first, then add deny exceptions at the bottom:
+        { action = "shell"; resource = "find /*"; effect = "deny"; } 
+        { action = "shell"; resource = "find /nix/*"; effect = "deny"; } 
+      ];
+      policies = [
+        { action = "tool.use"; resource = "shell:find /*"; effect = "deny"; } 
+        { action = "tool.use"; resource = "shell:find /nix/*"; effect = "deny"; }
+      ];
     };
   };
 
