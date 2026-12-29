@@ -48,7 +48,10 @@
     package = pkgs.vim-full;
   };
   # Most user-facing tools are managed by Home Manager (home/default.nix).
-  environment.systemPackages = [ pkgs.file ];
+  environment.systemPackages = [
+    pkgs.file
+    ( pkgs.callPackage ./uniutils/uniutils.nix { } )
+  ];
 
   networking.hostName = "lonsdaleite";
   networking.networkmanager.enable = true;

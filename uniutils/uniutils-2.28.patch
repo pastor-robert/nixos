@@ -1,0 +1,118 @@
+diff --git a/putu8.c b/putu8.c
+index 212f623..b4f2402 100644
+--- a/putu8.c
++++ b/putu8.c
+@@ -3,6 +3,8 @@
+  * Based on  Roman Czyborra:  http://czyborra.com/utf/
+  */
+ 
++#include <stdio.h>
++
+ void
+ putu8(unsigned long c)
+ {
+diff --git a/unifuzz.c b/unifuzz.c
+index 37dedc0..f473c0f 100644
+--- a/unifuzz.c
++++ b/unifuzz.c
+@@ -31,6 +31,7 @@
+ #endif
+ #include <unistd.h>
+ #include <fcntl.h>
++#include <time.h>
+ #include "unicode.h"
+ #include "unirange.h"
+ 
+@@ -68,12 +69,14 @@ ShowUsage(void){
+   putc('\n',stderr);
+ }
+ 
++void
+ EmitLineOfX (unsigned long len, int c) {
+   unsigned long i;
+   for (i = 0; i < len; i++) putchar(c);
+   putchar('\n');
+ }
+ 
++void
+ EmitEmbeddedNull() {
+   putchar('a');
+   putchar('b');
+@@ -83,6 +86,7 @@ EmitEmbeddedNull() {
+   putchar('\n');
+ }
+ 
++void
+ EmitBadUTF8 () {
+   /* invalid first byte */
+   putchar(0x80);
+@@ -97,6 +101,7 @@ EmitBadUTF8 () {
+ }
+ 
+ /* Emit the middle character from each range */
++void
+ EmitAllRanges(short AboveBMPP) {
+   int i;
+   UTF32 scp;
+@@ -112,6 +117,7 @@ EmitAllRanges(short AboveBMPP) {
+   }
+ }
+ 
++void
+ EmitRandomCharacters(unsigned long n,short AboveBMPP) {
+   UTF32 c;
+   unsigned long k = 0;
+@@ -131,6 +137,7 @@ EmitRandomCharacters(unsigned long n,short AboveBMPP) {
+ }
+ 
+ 
++void
+ EmitSpecificStrings(short AboveBMPP) {
+   extern void putu8(UTF32);
+ 
+@@ -254,7 +261,7 @@ int main (int ac, char *av[])
+   if (ScanRangesP) EmitAllRanges(AboveBMPP);
+   if(RandomCharactersToEmit) {
+     srandom(Seed);
+-    if(VerboseP) fprintf(stderr,"Generating %d random characters.\n",RandomCharactersToEmit);
++    if(VerboseP) fprintf(stderr,"Generating %ld random characters.\n",RandomCharactersToEmit);
+     printf("Seed = %u\n",Seed);
+     EmitRandomCharacters(RandomCharactersToEmit,AboveBMPP);
+   }
+diff --git a/uniname.c b/uniname.c
+index 23813ef..289ec2a 100644
+--- a/uniname.c
++++ b/uniname.c
+@@ -37,6 +37,7 @@
+ #include <fcntl.h>
+ #include <errno.h>
+ #include <string.h>
++#include <ctype.h>
+ #include "unicode.h"
+ #include "utf8error.h"
+ #include "unirange.h"
+diff --git a/unirange.c b/unirange.c
+index 5147e20..aa604bf 100644
+--- a/unirange.c
++++ b/unirange.c
+@@ -259,7 +259,7 @@ void ListSelectedRanges(FILE *fp, int *Flags) {
+ 
+   Maximum_Range_Name_Length = Get_Maximum_Range_Name_Length(Flags);
+   for (i = 0; i < Ranges_Defined; i++) {
+-    if(Flags[i]) fprintf(fp,"\t%-*s [0x%04X,0x%04X]\n",
++    if(Flags[i]) fprintf(fp,"\t%-*s [0x%04lX,0x%04lX]\n",
+ 			 Maximum_Range_Name_Length,
+ 			 Range_Table[i].name,
+ 			 Range_Table[i].b,
+diff --git a/unisurrogate.c b/unisurrogate.c
+index 544d2e7..5f056a8 100644
+--- a/unisurrogate.c
++++ b/unisurrogate.c
+@@ -26,6 +26,7 @@ ShowUsage(void){
+   putc('\n',stderr);
+ }
+ 
++void
+ main(int ac, char **av) {
+   u_int32_t cp, cpi, high, low;
+   char *istr;

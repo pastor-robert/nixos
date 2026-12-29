@@ -1,0 +1,109 @@
+diff --git a/ascii2binary.c b/ascii2binary.c
+index 5060ce5..fb7cf15 100644
+--- a/ascii2binary.c
++++ b/ascii2binary.c
+@@ -430,7 +430,7 @@ main(int ac, char **av)
+           switch(Binary_Size){	/* UNSIGNED INT */
+              case BCHAR:
+ 	       if(uqval > UCHAR_MAX){
+-		 fprintf(stderr,gettext("%s: value of %llu at token %d too large for binary type\n"),
++		 fprintf(stderr,gettext("%s: value of %llu at token %ld too large for binary type\n"),
+ 			 pgname,uqval,Tokens_Processed);
+ 		 exit(RANGEERROR);
+ 	       }
+@@ -444,7 +444,7 @@ main(int ac, char **av)
+ 	       break;
+              case BSHORT:
+ 	       if(uqval > USHRT_MAX){
+-		 fprintf(stderr,gettext("%s: value of %llu at token %d too large for binary type\n"),
++		 fprintf(stderr,gettext("%s: value of %llu at token %ld too large for binary type\n"),
+ 			 pgname,uqval,Tokens_Processed);
+ 		 exit(RANGEERROR);
+ 	       }
+@@ -458,7 +458,7 @@ main(int ac, char **av)
+ 	       break;
+              case BINT:
+ 	       if(uqval > UINT_MAX){
+-		 fprintf(stderr,gettext("%s: value of %llu at token %d too large for binary type\n"),
++		 fprintf(stderr,gettext("%s: value of %llu at token %ld too large for binary type\n"),
+ 			 pgname,uqval,Tokens_Processed);
+ 		 exit(RANGEERROR);
+ 	       }
+@@ -472,7 +472,7 @@ main(int ac, char **av)
+ 	       break;
+ 	     case BLONG:
+ 	       if(uqval > ULONG_MAX){
+-		 fprintf(stderr,gettext("%s: value of %llu at token %d too large for binary type\n"),
++		 fprintf(stderr,gettext("%s: value of %llu at token %ld too large for binary type\n"),
+ 			 pgname,uqval,Tokens_Processed);
+ 		 exit(RANGEERROR);
+ 	       }
+@@ -514,12 +514,12 @@ main(int ac, char **av)
+           switch(Binary_Size){	/* SIGNED INT */
+              case BCHAR:
+ 	       if(sqval > SCHAR_MAX){
+-		 fprintf(stderr,gettext("%s: value of %lld at token %d too large for binary type\n"),
++		 fprintf(stderr,gettext("%s: value of %lld at token %ld too large for binary type\n"),
+ 			 pgname,sqval,Tokens_Processed);
+ 		 exit(RANGEERROR);
+ 	       }
+ 	       if(sqval < SCHAR_MIN){
+-		 fprintf(stderr,gettext("%s: value of %lld at token %d too small for binary type\n"),
++		 fprintf(stderr,gettext("%s: value of %lld at token %ld too small for binary type\n"),
+ 			 pgname,sqval,Tokens_Processed);
+ 		 exit(RANGEERROR);
+ 	       }
+@@ -533,12 +533,12 @@ main(int ac, char **av)
+ 	       break;
+              case BSHORT:
+ 	       if(sqval < SHRT_MIN){
+-		 fprintf(stderr,gettext("%s: value of %lld at token %d too small for binary type\n"),
++		 fprintf(stderr,gettext("%s: value of %lld at token %ld too small for binary type\n"),
+ 			 pgname,sqval,Tokens_Processed);
+ 		 exit(RANGEERROR);
+ 	       }
+ 	       if(sqval > SHRT_MAX){
+-		 fprintf(stderr,gettext("%s: value of %lld at token %d too large for binary type\n"),
++		 fprintf(stderr,gettext("%s: value of %lld at token %ld too large for binary type\n"),
+ 			 pgname,sqval,Tokens_Processed);
+ 		 exit(RANGEERROR);
+ 	       }
+@@ -552,12 +552,12 @@ main(int ac, char **av)
+ 	       break;
+              case BINT:
+ 	       if(sqval < INT_MIN){
+-		 fprintf(stderr,gettext("%s: value of %lld at token %d too small for binary type\n"),
++		 fprintf(stderr,gettext("%s: value of %lld at token %ld too small for binary type\n"),
+ 			 pgname,sqval,Tokens_Processed);
+ 		 exit(RANGEERROR);
+ 	       }
+ 	       if(sqval > INT_MAX){
+-		 fprintf(stderr,gettext("%s: value of %lld at token %d too large for binary type\n"),
++		 fprintf(stderr,gettext("%s: value of %lld at token %ld too large for binary type\n"),
+ 			 pgname,sqval,Tokens_Processed);
+ 		 exit(RANGEERROR);
+ 	       }
+@@ -571,12 +571,12 @@ main(int ac, char **av)
+ 	       break;
+ 	     case BLONG:
+ 	       if(sqval < LONG_MIN){
+-		 fprintf(stderr,gettext("%s: value of %lld at token %d too small for binary type\n"),
++		 fprintf(stderr,gettext("%s: value of %lld at token %ld too small for binary type\n"),
+ 			 pgname,sqval,Tokens_Processed);
+ 		 exit(RANGEERROR);
+ 	       }
+ 	       if(sqval > LONG_MAX){
+-		 fprintf(stderr,gettext("%s: value of %lld at token %d too large for binary type\n"),
++		 fprintf(stderr,gettext("%s: value of %lld at token %ld too large for binary type\n"),
+ 			 pgname,sqval,Tokens_Processed);
+ 		 exit(RANGEERROR);
+ 	       }
+@@ -602,7 +602,7 @@ main(int ac, char **av)
+    }
+    if(Verbose_P){
+      if(Tokens_Processed == 1) fprintf(stderr,gettext("%s: converted 1 token\n"),pgname);
+-     else fprintf(stderr,gettext("%s: converted %d tokens\n"),pgname,Tokens_Processed);
++     else fprintf(stderr,gettext("%s: converted %ld tokens\n"),pgname,Tokens_Processed);
+    }
+    exit(SUCCESS);
+ }
