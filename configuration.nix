@@ -22,6 +22,9 @@
     # Optional: integrate Home Manager for user environment
     ./home-manager.nix
 
+    # Optional: VM
+    ./virt.nix
+
     # Workarounds
     ./magic.nix
   ];
