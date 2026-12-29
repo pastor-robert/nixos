@@ -101,7 +101,25 @@ in
     };
   };
 
-  programs.git.enable = true;
+  programs.git = {
+    enable = true; # Generates ~/.config/git/config
+    lfs.enable = true;
+
+    settings = {
+      user = {
+        name = "Rob Adams";
+        email = "rob@rob-adams.us";
+      };
+      init.defaultBranch = "main";
+      push.autoSetupRemote = true;
+      alias = {
+        # co = "checkout";
+        # ci = "commit";
+        # s = "status";
+      };
+    };
+  };
+
   programs.opencode = {
     enable = true;
     settings = {
