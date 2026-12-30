@@ -1,13 +1,5 @@
 # virt.nix - all utilities, drivers, and other files needed for virtualisation
-{
-  config,
-  pkgs,
-  inputs,
-  programs,
-  users,
-  ...
-}:
-{
+_: {
   virtualisation = {
     docker.enable = true;
     libvirtd = {

@@ -1,11 +1,10 @@
 # magic.nix -- fixes, work-arounds, and other arcania
-{ config, pkgs, ... }:
-{
+_: {
 
   # ----- MAGIC WORKAROUND FOR tap-to-click crash bug
   nixpkgs.overlays = [
-    (final: prev: {
-      libinput = prev.libinput.overrideAttrs (oldAttrs: rec {
+    (_final: prev: {
+      libinput = prev.libinput.overrideAttrs (_oldAttrs: rec {
         version = "1.32.0";
         src = prev.fetchFromGitLab {
           domain = "gitlab.freedesktop.org";

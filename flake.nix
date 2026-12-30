@@ -19,16 +19,48 @@
       ...
     }@inputs:
     let
-      system = "x86_64-linux";
       pkgs = self.nixosConfigurations.lonsdaleite.pkgs;
     in
     {
       # OS for Rob's personal laptop
       nixosConfigurations.lonsdaleite = nixpkgs.lib.nixosSystem {
-        inherit system;
+        system = "x86_64-linux";
+        specialArgs = {
+          inherit inputs;
+          inherit duplex;
+          hostName = "lonsdaleite";
+        };
+        modules = [
+          ./lonsdaleite
+
+          # Optional - use these if you want a graphical workstation
+          feat/desktop.nix
+          feat/console.nix
+
+          feat/comma.nix
+          # inputs.nix-index-database.nixosModules.nix-index
+          # { programs.nix-index-database.comma.enable = true; }
+
+          feat/printing.nix
+
+          feat/home-manager.nix
+
+          feat/virt.nix
+
+          ./lonsdaleite/magic.nix
+          feat/uniutils
+          feat/base.nix
+          feat/net.nix
+          users/${"rob@lonsdaleite.nix"}
+        ];
+      };
+
+      nixosConfigurations.t14s = nixpkgs.lib.nixosSystem {
+        system = "aarch64";
         specialArgs = { inherit inputs; };
         modules = [
           ./configuration.nix
+          feat/printing.nix
         ];
       };
 
@@ -38,6 +70,7 @@
         modules = [ ./home/default.nix ];
       };
 
-      devShells.${system} = import ./shells.nix { inherit pkgs; };
+      devShells."x86_64-linux" = import ./shells.nix { inherit pkgs; };
+      devShells."aarch64" = import ./shells.nix { inherit pkgs; };
     };
 }
