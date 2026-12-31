@@ -1,4 +1,4 @@
-{ config, ...} : {
+_: {
   programs.bash.enable = true;
-  programs.bash.initExtra = "unalias -a";
+  programs.bash.initExtra = builtins.readFile ./bash-init.sh;
 }
