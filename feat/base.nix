@@ -6,6 +6,7 @@
 {
   environment.systemPackages = [
     pkgs.file
+    pkgs.pstree
   ];
   programs.bash.enable = true;
   programs.vim = {

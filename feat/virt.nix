@@ -1,5 +1,6 @@
 # virt.nix - all utilities, drivers, and other files needed for virtualisation
-_: {
+{ username, ... }:
+{
   virtualisation = {
     docker.enable = true;
     libvirtd = {
@@ -11,7 +12,7 @@ _: {
     spiceUSBRedirection.enable = true;
   };
   programs.virt-manager.enable = true;
-  users.users.rob.extraGroups = [
+  users.users.${username}.extraGroups = [
     "incus-admin"
     "incus"
     "podman"

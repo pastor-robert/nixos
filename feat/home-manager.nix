@@ -1,16 +1,22 @@
 {
   inputs,
+  config,
+  hostName,
+  username,
   ...
 }:
+let
+  filename = "${username}@${hostName}.nix";
+in
 {
   imports = [
     inputs.home-manager.nixosModules.home-manager
   ];
 
   home-manager = {
-    backupFileExtension = "backup";
+    backupFileExtension = "xbackup";
     useGlobalPkgs = true;
     useUserPackages = true;
-    users.rob = import ../home;
+    users.${username} = ../home/${filename};
   };
 }

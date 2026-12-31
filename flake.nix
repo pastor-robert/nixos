@@ -29,48 +29,59 @@
           inherit inputs;
           inherit duplex;
           hostName = "lonsdaleite";
+          username = "rob";
         };
         modules = [
           ./lonsdaleite
 
-          # Optional - use these if you want a graphical workstation
-          feat/desktop.nix
-          feat/console.nix
-
+          feat/base.nix
+          lonsdaleite/binfmt.nix
           feat/comma.nix
-          # inputs.nix-index-database.nixosModules.nix-index
-          # { programs.nix-index-database.comma.enable = true; }
-
-          feat/printing.nix
-
+          feat/console.nix
+          feat/desktop.nix
           feat/home-manager.nix
-
+          feat/net.nix
+          feat/printing.nix
+          feat/uniutils
           feat/virt.nix
 
-          ./lonsdaleite/magic.nix
-          feat/uniutils
-          feat/base.nix
-          feat/net.nix
           users/${"rob@lonsdaleite.nix"}
         ];
       };
 
+      # OS for Rob's ITI work laptop
       nixosConfigurations.t14s = nixpkgs.lib.nixosSystem {
-        system = "aarch64";
-        specialArgs = { inherit inputs; };
+        system = "aarch64-linux";
+        specialArgs = {
+          inherit inputs;
+          inherit duplex;
+          hostName = "t14s";
+          username = "robadams";
+        };
         modules = [
-          ./configuration.nix
+          ./t14s
+
+          feat/base.nix
+          feat/comma.nix
+          feat/console.nix
+          feat/desktop.nix
+          feat/home-manager.nix
+          feat/net.nix
           feat/printing.nix
+          feat/uniutils
+          feat/virt.nix
+
+          users/${"robadams@t14s.nix"}
         ];
       };
 
       # $HOME for Rob's personal laptop
       homeConfigurations."rob@lonsdaleite" = inputs.home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
-        modules = [ ./home/default.nix ];
+        modules = [ ./home/${"rob@lonsdaleite.nix"} ];
       };
 
       devShells."x86_64-linux" = import ./shells.nix { inherit pkgs; };
-      devShells."aarch64" = import ./shells.nix { inherit pkgs; };
+      devShells."aarch64-linux" = import ./shells.nix { inherit pkgs; };
     };
 }
