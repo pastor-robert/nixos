@@ -21,6 +21,8 @@ in
     ./ai.nix
     ./stateVersion.nix
     ./git.nix
+    ./bash.nix
+    ./rg.nix
   ];
 
   config.my = {
