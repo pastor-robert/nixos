@@ -19,7 +19,8 @@
       ...
     }@inputs:
     let
-      pkgs = self.nixosConfigurations.lonsdaleite.pkgs;
+      pkgs_x86 = self.nixosConfigurations.lonsdaleite.pkgs;
+      pkgs_arm = self.nixosConfigurations.t14s.pkgs;
     in
     {
       # OS for Rob's personal laptop
@@ -77,11 +78,11 @@
 
       # $HOME for Rob's personal laptop
       homeConfigurations."rob@lonsdaleite" = inputs.home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
+        pkgs = pkgs_x86;
         modules = [ ./home/${"rob@lonsdaleite.nix"} ];
       };
 
-      devShells."x86_64-linux" = import ./shells.nix { inherit pkgs; };
-      devShells."aarch64-linux" = import ./shells.nix { inherit pkgs; };
+      devShells."x86_64-linux" = import ./shells.nix { pkgs = pkgs_x86; };
+      devShells."aarch64-linux" = import ./shells.nix { pkgs = pkgs_arm; };
     };
 }
