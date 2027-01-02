@@ -16,6 +16,7 @@
       self,
       nixpkgs,
       duplex,
+      nix-index-database,
       ...
     }@inputs:
     let
@@ -80,6 +81,15 @@
       homeConfigurations."rob@lonsdaleite" = inputs.home-manager.lib.homeManagerConfiguration {
         pkgs = pkgs_x86;
         modules = [ ./home/${"rob@lonsdaleite.nix"} ];
+      };
+
+      # $HOME for Rob's work laptop
+      homeConfigurations."robadams@t14s" = inputs.home-manager.lib.homeManagerConfiguration {
+        pkgs = pkgs_arm;
+        extraSpecialArgs = {
+          inherit nix-index-database;
+        };
+        modules = [ ./home/${"robadams@t14s.nix"} ];
       };
 
       devShells."x86_64-linux" = import ./shells.nix { pkgs = pkgs_x86; };

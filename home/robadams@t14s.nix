@@ -17,23 +17,28 @@ in
   };
 
   imports = [
+    ./base.nix
     ./gdrive.nix
     ./ai.nix
     ./stateVersion.nix
     ./git.nix
     ./bash.nix
     ./rg.nix
+    ./chrome.nix
   ];
 
-  config.my = {
-    inherit username;
-    inherit homeDirectory;
-    inherit name;
-    inherit email;
-  };
+  config = {
+    my = {
+      inherit username;
+      inherit homeDirectory;
+      inherit name;
+      inherit email;
+    };
 
-  config.home = {
-    inherit username;
-    inherit homeDirectory;
+    home = {
+      inherit username;
+      inherit homeDirectory;
+    };
+    programs.home-manager.enable = true;
   };
 }
